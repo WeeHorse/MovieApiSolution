@@ -118,7 +118,7 @@ jobs:
         run: |
           newman run .github/postman/MovieApi.postman_collection.json \
             -e .github/postman/MovieApiEnv.postman_environment.json \
-            --env-var "baseUrl=http://localhost:5000"
+            --env-var "Base_URL=http://localhost:5000"
 
       - name: Print API logs on failure
         if: failure()
