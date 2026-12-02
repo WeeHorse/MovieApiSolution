@@ -1,0 +1,76 @@
+name: .NET CI - Tests
+
+on:
+  pull_request:
+    branches:
+      - main
+    types:
+      - opened
+      - synchronize
+      - reopened
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Run Unit and API Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore
+
+      - name: Run unit tests
+        run: dotnet test MovieApi.Test/MovieApi.Test.csproj --no-restore
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Install Newman
+        run: npm install -g newman@6
+
+      - name: Start REST API
+        run: |
+          dotnet run --project MovieApi/MovieApi.csproj \
+            --no-launch-profile \
+            --urls http://localhost:5000 > api.log 2>&1 &
+
+      - name: Wait for REST API
+        run: |
+          for i in {1..30}; do
+            if curl --silent --fail --max-time 2 http://localhost:5000/; then
+              echo "API is ready"
+              exit 0
+            fi
+
+            sleep 2
+          done
+
+          echo "API failed to start"
+          cat api.log
+          exit 1
+
+      - name: Run Postman tests
+        run: |
+          newman run .github/postman/MovieApi.postman_collection.json \
+            -e .github/postman/MovieApi.postman_environment.json \
+            --env-var "baseUrl=http://localhost:5000"
+
+      - name: Print API logs on failure
+        if: failure()
+        run: |
+          if [ -f api.log ]; then
+            cat api.log
+          fi
