@@ -31,7 +31,7 @@ jobs:
         run: dotnet restore
 
       - name: Run unit tests
-        run: dotnet test MovieApi.Test/MovieApi.Test.csproj --no-restore
+        run: dotnet test MovieApi.UnitTests/MovieApi.UnitTests.csproj --no-restore
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
