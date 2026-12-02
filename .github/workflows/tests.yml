@@ -13,8 +13,13 @@ permissions:
   contents: read
 
 jobs:
-  test:
-    name: Run Unit and API Tests
+
+  # ==============================
+  # Unit Tests
+  # ==============================
+
+  unit-tests:
+    name: Unit Tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -33,6 +38,52 @@ jobs:
       - name: Run unit tests
         run: dotnet test MovieApi.UnitTests/MovieApi.UnitTests.csproj --no-restore
 
+
+  # ==============================
+  # API Tests
+  # ==============================
+
+  api-tests:
+    name: API Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      mysql:
+        image: mysql:8.4
+
+        env:
+          MYSQL_ROOT_PASSWORD: kurslosenord
+          MYSQL_ROOT_HOST: "%"
+          MYSQL_DATABASE: movie_api
+
+        ports:
+          - 3306:3306
+
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Initialize database
+        run: |
+          docker exec -i ${{ job.services.mysql.id }} \
+            mysql -u root -pkurslosenord movie_api \
+            < .github/database/init.sql
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore MovieApi/MovieApi.csproj
+
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
@@ -44,6 +95,7 @@ jobs:
       - name: Start REST API
         run: |
           dotnet run --project MovieApi/MovieApi.csproj \
+            --no-restore \
             --no-launch-profile \
             --urls http://localhost:5000 > api.log 2>&1 &
 
