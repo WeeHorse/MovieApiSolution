@@ -32,7 +32,7 @@ builder.Services.AddSession(options =>
 
 var app = builder.Build();
 
-app.MapGet("/", () => "Hello World!");
+app.MapGet("/", () => "Hello World!!");
 
 app.MapGet("/test", () => "Jag är en annan endpoint, som ligger på /test");
 
