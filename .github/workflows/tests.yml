@@ -357,6 +357,8 @@ jobs:
         run: echo "$HOME/.newman/bin" >> "$GITHUB_PATH"
 
       - name: Start REST API
+        env:
+          ConnectionStrings__MovieDb: "Server=localhost;Port=3306;Database=${{ vars.MYSQL_DATABASE }};User ID=${{ secrets.MYSQL_USER }};Password=${{ secrets.MYSQL_PASSWORD }};"
         run: |
           dotnet run --project MovieApi/MovieApi.csproj \
             --no-build \
