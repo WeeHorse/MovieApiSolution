@@ -1,6 +1,9 @@
 name: .NET CI - Tests
 
 on:
+  push:
+    branches:
+      - dev
   pull_request:
     branches:
       - main
@@ -13,7 +16,6 @@ permissions:
   contents: read
 
 jobs:
-
   # ==============================
   # Unit Tests
   # ==============================
@@ -30,14 +32,13 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: "10.0.x"
 
       - name: Restore dependencies
         run: dotnet restore
 
       - name: Run unit tests
         run: dotnet test MovieApi.UnitTests/MovieApi.UnitTests.csproj --no-restore
-
 
   # ==============================
   # API Tests
@@ -79,7 +80,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: "10.0.x"
 
       - name: Restore dependencies
         run: dotnet restore MovieApi/MovieApi.csproj
@@ -87,7 +88,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version: "24"
 
       - name: Install Newman
         run: npm install -g newman@6
