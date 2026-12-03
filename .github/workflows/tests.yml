@@ -55,7 +55,7 @@ jobs:
 
         env:
           MYSQL_ROOT_PASSWORD: ${{secrets.MYSQL_PASSWORD}}
-          MYSQL_ROOT_HOST: "%"
+          MYSQL_ROOT_HOST: ${{secrets.MYSQL_HOST}}
           MYSQL_DATABASE: ${{vars.MYSQL_DATABASE}}
 
         ports:
@@ -74,7 +74,7 @@ jobs:
       - name: Initialize database
         run: |
           docker exec -i ${{ job.services.mysql.id }} \
-            mysql -u root -pkurslosenord movie_api \
+            mysql -u ${{secrets.MYSQL_USER}} -p ${{secrets.MYSQL_PASSWORD}} ${{vars.MYSQL_DATABASE}} \
             < .github/database/init.sql
 
       - name: Setup .NET
