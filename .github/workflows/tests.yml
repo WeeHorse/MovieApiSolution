@@ -45,6 +45,15 @@ jobs:
           OUTCOME: ${{ steps.gitleaks.outcome }}
         run: python3 .github/scripts/report.py secrets
 
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: report-secrets
+          path: ${{ runner.temp }}/reports
+          retention-days: 30
+          overwrite: true # lets a rerun replace the earlier report
+
   # ==============================
   # Dependency Scan (NuGet Audit)
   # ==============================
@@ -76,6 +85,15 @@ jobs:
           OUTCOME: ${{ steps.audit.outcome }}
         run: python3 .github/scripts/report.py dependencies
 
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: report-dependencies
+          path: ${{ runner.temp }}/reports
+          retention-days: 30
+          overwrite: true # lets a rerun replace the earlier report
+
   # ==============================
   # SAST (CodeQL)
   # ==============================
@@ -105,6 +123,7 @@ jobs:
         uses: github/codeql-action/analyze@v4
         with:
           category: "/language:csharp"
+          output: ${{ runner.temp }}/sarif
 
       # CodeQL itself succeeds even with findings, so fail on any open alert.
       # Alerts dismissed in the Security tab are not counted.
@@ -132,6 +151,15 @@ jobs:
         env:
           OUTCOME: ${{ steps.gate.outcome }}
         run: python3 .github/scripts/report.py sast
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: report-sast
+          path: ${{ runner.temp }}/reports
+          retention-days: 30
+          overwrite: true # lets a rerun replace the earlier report
 
   # ==============================
   # Unit Tests
@@ -212,6 +240,15 @@ jobs:
         env:
           OUTCOME: ${{ steps.unit.outcome }}
         run: python3 .github/scripts/report.py unit
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: report-unit
+          path: ${{ runner.temp }}/reports
+          retention-days: 30
+          overwrite: true # lets a rerun replace the earlier report
 
   # ==============================
   # API Tests
@@ -362,6 +399,15 @@ jobs:
           OUTCOME: ${{ steps.newman.outcome }}
         run: python3 .github/scripts/report.py api
 
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: report-api
+          path: ${{ runner.temp }}/reports
+          retention-days: 30
+          overwrite: true # lets a rerun replace the earlier report
+
   # ==============================
   # Overview
   # ==============================
@@ -381,3 +427,12 @@ jobs:
         env:
           NEEDS: ${{ toJSON(needs) }}
         run: python3 .github/scripts/report.py overview
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: report-overview
+          path: ${{ runner.temp }}/reports
+          retention-days: 30
+          overwrite: true # lets a rerun replace the earlier report

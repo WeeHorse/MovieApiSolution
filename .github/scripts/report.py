@@ -2,10 +2,13 @@
 
 Usage: report.py secrets|dependencies|sast|unit|api|overview
 OUTCOME holds the outcome of the step being reported on.
+The summary and the raw tool output are also collected in $RUNNER_TEMP/reports,
+which the workflow uploads as an artifact.
 """
 import json
 import os
 import re
+import shutil
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -13,6 +16,14 @@ from pathlib import Path
 TEMP = Path(os.environ.get("RUNNER_TEMP", "."))
 OUTCOME = os.environ.get("OUTCOME", "")
 MAX_ITEMS = 10
+RAW_FILES = {
+    "secrets": ["gitleaks.json"],
+    "dependencies": ["audit.log"],
+    "sast": ["sast-alerts.tsv", "sarif/*.sarif"],
+    "unit": ["build.log", "unit.trx"],
+    "api": ["build.log", "api.log", "newman.json"],
+    "overview": [],
+}
 
 
 def read(name):
@@ -151,6 +162,15 @@ def overview():
 
 
 if __name__ == "__main__":
-    text = {f.__name__: f for f in (secrets, dependencies, sast, unit, api, overview)}[sys.argv[1]]()
+    kind = sys.argv[1]
+    reports = TEMP / "reports"
+    reports.mkdir(parents=True, exist_ok=True)
+    # Copy first, so the raw output is kept even if building the summary fails.
+    for pattern in RAW_FILES[kind]:
+        for source in TEMP.glob(pattern):
+            shutil.copy(source, reports / source.name)
+
+    text = {f.__name__: f for f in (secrets, dependencies, sast, unit, api, overview)}[kind]()
+    (reports / f"{kind}.md").write_text(text + "\n", encoding="utf-8")
     with open(os.environ.get("GITHUB_STEP_SUMMARY", "/dev/stdout"), "a", encoding="utf-8") as summary:
         summary.write(text + "\n")
