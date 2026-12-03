@@ -56,7 +56,7 @@ jobs:
         env:
           MYSQL_ROOT_PASSWORD: ${{secrets.MYSQL_PASSWORD}}
           MYSQL_ROOT_HOST: "%"
-          MYSQL_DATABASE: ${{vars.ENVIRONMENT.MYSQL_DATABASE}}
+          MYSQL_DATABASE: movie_api
 
         ports:
           - 3306:3306
